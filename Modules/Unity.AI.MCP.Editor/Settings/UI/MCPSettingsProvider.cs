@@ -6,6 +6,7 @@ using UnityEngine.UIElements;
 using Unity.AI.Assistant.Editor;
 using Unity.AI.MCP.Editor.Connection;
 using Unity.AI.MCP.Editor.Models;
+using Unity.AI.MCP.Editor.Settings.Integration;
 using Unity.AI.MCP.Editor.Settings.Utilities;
 using Unity.AI.MCP.Editor.Settings.UI;
 using Unity.AI.MCP.Editor.ToolRegistry;
@@ -316,12 +317,14 @@ namespace Unity.AI.MCP.Editor.Settings
             if (snippetField == null)
                 return;
 
-            string mainFile = PathUtils.GetServerMainFile().Replace("\\", "\\\\");
+            var launchConfig = McpLaunchConfig.Create(PathUtils.GetServerMainFile());
+            var commandJson = Newtonsoft.Json.JsonConvert.SerializeObject(launchConfig.Command);
+            var argsJson = Newtonsoft.Json.JsonConvert.SerializeObject(launchConfig.Args);
             string snippet = $"{{\n" +
                              $"  \"mcpServers\": {{\n" +
                              $"    \"{MCPConstants.jsonKeyIntegration}\": {{\n" +
-                             $"      \"command\": \"{mainFile}\",\n" +
-                             $"      \"args\": [\"--mcp\"]\n" +
+                             $"      \"command\": {commandJson},\n" +
+                             $"      \"args\": {argsJson}\n" +
                              $"    }}\n" +
                              $"  }}\n" +
                              $"}}";

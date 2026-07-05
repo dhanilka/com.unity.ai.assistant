@@ -157,14 +157,17 @@ namespace Unity.AI.MCP.Editor.Settings.Integration
                 projectConfig["mcpServers"] = new JObject();
             var mcpServers = (JObject)projectConfig["mcpServers"];
 
-            // Relay binary with --mcp flag to run in MCP mode
-            var command = mainFile;
-            var args = new JArray { "--mcp" };
+            var launchConfig = McpLaunchConfig.Create(mainFile);
+            var args = new JArray();
+            foreach (var arg in launchConfig.Args)
+            {
+                args.Add(arg);
+            }
 
             mcpServers[MCPConstants.jsonKeyIntegration] = new JObject
             {
                 ["type"] = "stdio",
-                ["command"] = command,
+                ["command"] = launchConfig.Command,
                 ["args"] = args,
                 ["env"] = new JObject()
             };

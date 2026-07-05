@@ -204,17 +204,15 @@ namespace Unity.AI.MCP.Editor.Settings.Integration
                 if (string.IsNullOrEmpty(mainFile))
                     return string.Empty;
 
-                // Escape backslashes for JSON
-                string escapedMainFile = mainFile.Replace("\\", "\\\\");
-
-                // Relay binary with --mcp flag to run in MCP mode
-                var command = escapedMainFile;
+                var launchConfig = McpLaunchConfig.Create(mainFile);
+                var command = Newtonsoft.Json.JsonConvert.SerializeObject(launchConfig.Command);
+                var args = Newtonsoft.Json.JsonConvert.SerializeObject(launchConfig.Args);
 
                 return $@"{{
   ""{client.serversJsonKey}"": {{
     ""{MCPConstants.jsonKeyIntegration}"": {{
-      ""command"": ""{command}"",
-      ""args"": [""--mcp""],
+      ""command"": {command},
+      ""args"": {args},
       ""env"": {{}}
     }}
   }}

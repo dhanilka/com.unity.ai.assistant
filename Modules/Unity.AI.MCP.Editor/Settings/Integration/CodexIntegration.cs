@@ -101,14 +101,17 @@ namespace Unity.AI.MCP.Editor.Settings.Integration
         {
             try
             {
-                // Escape backslashes for TOML string
-                string escapedPath = mainFile.Replace("\\", "\\\\");
+                var launchConfig = McpLaunchConfig.Create(mainFile);
+                string escapedCommand = EscapeTomlString(launchConfig.Command);
+                string escapedArgs = string.Join(", ", Array.ConvertAll(
+                    launchConfig.Args,
+                    arg => $"\"{EscapeTomlString(arg)}\""));
 
                 string section = $@"
 
 {k_SectionHeader}
-command = ""{escapedPath}""
-args = [""--mcp""]
+command = ""{escapedCommand}""
+args = [{escapedArgs}]
 enabled = true
 ";
 
@@ -141,6 +144,13 @@ enabled = true
                 McpLog.Warning($"Failed to write Codex config: {ex.Message}");
                 return false;
             }
+        }
+
+        static string EscapeTomlString(string value)
+        {
+            return (value ?? string.Empty)
+                .Replace("\\", "\\\\")
+                .Replace("\"", "\\\"");
         }
 
         bool RemoveTomlSection(string configPath)
